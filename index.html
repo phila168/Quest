@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>クイズクエスト</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #111;
+      color: #fff;
+      font-family: "MS Gothic", monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .game {
+      width: 800px;
+      background: #000;
+      border: 6px solid #fff;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      color: #6cf;
+      text-shadow: 2px 2px #000;
+    }
+
+    .enemy-area {
+      height: 220px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 4px solid #fff;
+      margin-bottom: 20px;
+      background: linear-gradient(#223, #111);
+      position: relative;
+    }
+
+    .enemy {
+      font-size: 100px;
+      animation: float 2s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .enemy-name {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 24px;
+    }
+
+    .message-box {
+      border: 4px solid #fff;
+      padding: 16px;
+      min-height: 120px;
+      margin-bottom: 20px;
+      line-height: 1.8;
+      font-size: 22px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      background: #000;
+      color: #fff;
+      border: 4px solid #fff;
+      padding: 14px;
+      font-size: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .status {
+      margin-top: 20px;
+      font-size: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .game-over {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .restart {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <div class="title">クイズクエスト</div>
+
+  <div class="enemy-area">
+    <div class="enemy-name" id="enemyName"></div>
+    <div class="enemy" id="enemyImage">👾</div>
+  </div>
+
+  <div class="message-box" id="messageBox">
+    モンスターが あらわれた！
+  </div>
+
+  <div class="choices" id="choices"></div>
+
+  <div class="status">
+    <div>HP: <span id="hp">3</span></div>
+    <div>討伐数: <span id="score">0</span></div>
+  </div>
+
+  <div class="game-over" id="gameOver"></div>
+
+</div>
+
+<script>
+
+const quizData = [
+  {
+    enemy: "スライム",
+    image: "🟦",
+    question: "日本の首都は？",
+    choices: ["大阪", "東京", "福岡", "札幌"],
+    answer: 1
+  },
+  {
+    enemy: "ドラキー",
+    image: "🦇",
+    question: "1+1は？",
+    choices: ["1", "2", "3", "4"],
+    answer: 1
+  },
+  {
+    enemy: "ゴーレム",
+    image: "🪨",
+    question: "地球は何番目の惑星？",
+    choices: ["1", "2", "3", "4"],
+    answer: 2
+  },
+  {
+    enemy: "まどうし",
+    image: "🧙",
+    question: "HTMLの正式名称は？",
+    choices: [
+      "Hyper Text Markup Language",
+      "High Text Machine Language",
+      "Hyper Tool Multi Language",
+      "Home Text Markup Language"
+    ],
+    answer: 0
+  }
+];
+
+let hp = 3;
+let score = 0;
+let currentQuiz;
+
+const enemyName = document.getElementById("enemyName");
+const enemyImage = document.getElementById("enemyImage");
+const messageBox = document.getElementById("messageBox");
+const choicesBox = document.getElementById("choices");
+const hpText = document.getElementById("hp");
+const scoreText = document.getElementById("score");
+const gameOver = document.getElementById("gameOver");
+
+function randomQuiz() {
+  currentQuiz = quizData[Math.floor(Math.random() * quizData.length)];
+
+  enemyName.textContent = currentQuiz.enemy;
+  enemyImage.textContent = currentQuiz.image;
+
+  messageBox.innerHTML = `
+    ${currentQuiz.enemy} が あらわれた！<br><br>
+    ${currentQuiz.question}
+  `;
+
+  choicesBox.innerHTML = "";
+
+  currentQuiz.choices.forEach((choice, index) => {
+
+    const btn = document.createElement("button");
+
+    btn.textContent = choice;
+
+    btn.onclick = () => answerQuestion(index);
+
+    choicesBox.appendChild(btn);
+
+  });
+}
+
+function answerQuestion(index) {
+
+  if(index === currentQuiz.answer) {
+
+    score++;
+
+    scoreText.textContent = score;
+
+    messageBox.innerHTML =
+      `${currentQuiz.enemy} を たおした！`;
+
+    setTimeout(() => {
+      randomQuiz();
+    }, 1000);
+
+  } else {
+
+    hp--;
+
+    hpText.textContent = hp;
+
+    messageBox.innerHTML =
+      `こうげきが はずれた！<br>
+       ダメージを うけた！`;
+
+    if(hp <= 0) {
+      endGame();
+      return;
+    }
+
+    setTimeout(() => {
+      randomQuiz();
+    }, 1200);
+  }
+}
+
+function endGame() {
+
+  choicesBox.innerHTML = "";
+
+  messageBox.innerHTML =
+    `あなたは たおれた…`;
+
+  gameOver.innerHTML = `
+    <h2>GAME OVER</h2>
+    <p>討伐数: ${score}</p>
+    <button class="restart" onclick="restartGame()">
+      もう一度
+    </button>
+  `;
+}
+
+function restartGame() {
+
+  hp = 3;
+  score = 0;
+
+  hpText.textContent = hp;
+  scoreText.textContent = score;
+
+  gameOver.innerHTML = "";
+
+  randomQuiz();
+}
+
+randomQuiz();
+
+</script>
+
+</body>
+</html>
